@@ -1,0 +1,10 @@
+{
+  "name": "Control de Material | Logística",
+  "short_name": "Material",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f7f7",
+  "theme_color": "#0f766e",
+  "lang": "es",
+  "description": "Registro privado de salida y retorno. Requiere conexión a internet."
+}

@@ -1,0 +1,68 @@
+# Dashboard operativo de control de material
+
+La nueva sección operativa del proyecto tiene dos acciones principales: **Dar salida** y **Registrar retorno**. Los movimientos se guardan en una base de datos de la aplicación; no son una simulación visual. El dashboard anterior se conserva en `/demostracion`, identificado expresamente como demostración con datos ficticios.
+
+## Abrir y preparar el control
+
+Abre la vista previa del proyecto en una pestaña de navegador. Inicia sesión con la cuenta administradora del proyecto. Inicialmente, otras cuentas no tienen acceso al catálogo ni al historial: los permisos se validan también en el servidor, no solo en pantalla.
+
+En **Configuración**, agrega los hospitales/destinos y los nombres reales de los técnicos. No se precargaron nombres ficticios. El técnico seleccionado es un responsable declarado; la aplicación también registra la cuenta que efectivamente guardó el movimiento.
+
+El catálogo inicial contiene los 39 equipos y sus códigos internos. Aparecen **Por confirmar**, no automáticamente en almacén: cargar un catálogo no prueba la ubicación física. Antes de adoptar la aplicación como control oficial, concilia el inventario y las salidas activas de tu archivo actual.
+
+**Tu Google Sheet no se modificó. Su historial no está importado ni sincronizado.** No uses simultáneamente ambos sistemas como registros oficiales independientes: define la fuente de control durante la transición y valida una importación antes de abandonar la hoja anterior.
+
+La versión nueva está disponible en la vista previa del proyecto. Para actualizar el dominio permanente anterior con esta versión, usa **Publicar** en el panel del proyecto después de revisarla. No supongas que el sitio publicado anterior ya tiene estos cambios.
+
+## Registrar una salida en pocos pasos
+
+1. Pulsa **Dar salida**.
+2. Identifica el equipo con la pistola, cámara, foto de etiqueta o lista manual.
+3. Revisa nombre, destino y técnico. Pulsa **Confirmar salida** cuando se efectúe la entrega física.
+
+Después de elegir destino y técnico por primera vez, esos valores se recuerdan en ese dispositivo. Para varios sets con los mismos datos, puedes identificar cada uno y confirmar. Cada equipo conserva su movimiento individual.
+
+El lector debe trabajar como teclado y enviar Enter al finalizar. Mantén el cursor en **Código del equipo**. El lector identifica el set: **Enter no guarda automáticamente la salida**. La salida se bloquea si el equipo ya tiene una salida activa.
+
+## Cámara o fotografía del QR
+
+En el celular, abre el enlace directamente en un navegador actualizado y pulsa **Escanear QR**. Autoriza la cámara y enfoca la etiqueta. No es necesario tomar una foto si la cámara logra leerla en vivo.
+
+También puedes usar **Foto del QR** para tomar o seleccionar una fotografía de la etiqueta. La imagen se procesa en el dispositivo para leer su código; no se sube ni se guarda como evidencia. Una foto del instrumental sin un código legible no identifica el set con seguridad.
+
+La captura por navegador depende del teléfono y de los permisos. La cámara requiere HTTPS y autorización; una vista incrustada puede bloquearla, por lo que conviene abrir la aplicación en una pestaña independiente.[1] Se utiliza una biblioteca que permite leer códigos en cámara y en imágenes.[2]
+
+Esta entrega es una **aplicación web adaptable al celular**, no un archivo APK ni una aplicación publicada en App Store. En iPhone puedes usar **Compartir → Añadir a pantalla de inicio** como acceso directo. Requiere conexión a internet: no se implementó una cola de captura sin conexión.
+
+## Preparar las etiquetas
+
+Ve a **Equipos y etiquetas**, busca el set y pulsa **Ver etiqueta**. Cada etiqueta incluye un QR y un código de barras Code 128 con el mismo código interno. Usa **Abrir etiqueta para imprimir** y luego la opción de impresión del navegador. Permite la ventana emergente si el navegador la bloquea.
+
+Los códigos contienen el identificador del set, por ejemplo `LCP35-001`; no son un enlace que registra una salida por sí mismo. El QR debe leerse dentro de la captura de la aplicación. La cámara habitual del teléfono puede mostrar el texto del código sin abrir ni registrar un movimiento.
+
+Antes de pegar la etiqueta, comprueba que el nombre, el código y el equipo físico coincidan. Dos cajas independientes necesitan dos códigos distintos, aunque contengan el mismo instrumental. No reutilices códigos de equipos retirados.
+
+La etiqueta generada es una propuesta de identificación logística. Usa el contenedor o soporte autorizado por tu empresa. No está validada para adherirse al instrumental ni para sobrevivir a esterilización. La compatibilidad del lector con QR o Code 128 depende del dispositivo.
+
+## Retorno, consultas y controles
+
+**Registrar retorno** guarda la recepción física en almacén. También puedes hacerlo desde **Equipos fuera**, seleccionando el equipo. Un segundo retorno consecutivo se bloquea. La ubicación vuelve a almacén y los datos de la salida activa se limpian del estado actual, pero sus movimientos permanecen en el historial.
+
+En **Registro diario**, elige una fecha para consultar sus movimientos. Puedes exportar ese día o todo el historial a CSV. El archivo no está vinculado automáticamente con Excel; es una exportación para consulta y conciliación.
+
+**Equipos fuera** muestra destinos, responsables y días calendario de una salida activa. Los días se calculan con zona horaria de Ciudad de México. El seguimiento es azul para menos de 20 días, ámbar para 20–29 y rojo para 30 o más. Los contadores se actualizan al consultar datos; no se crearon notificaciones automáticas externas.
+
+Los movimientos y el estado se guardan en una misma transacción. Cada intento tiene un identificador para recuperar respuestas perdidas sin duplicarlo. Si un mensaje indica que no se pudo confirmar el guardado, usa **Verificar registro** en el mismo intento; no generes otra salida. Una versión de estado evita que dos dispositivos sobrescriban cambios concurrentes del mismo equipo.
+
+## Alcance y validación
+
+El control cubre sets físicos individuales, no cantidades, lotes ni consumos de implantes y biomateriales. La ubicación **En almacén** no acredita que el material esté completo, estéril o liberado para cirugía. Los umbrales de días son alertas logísticas, no una vigencia clínica de esterilidad. Aplica el procedimiento autorizado de revisión y liberación.
+
+Pasaron **41 pruebas automatizadas**, incluida una prueba de transacción y rollback en la base real. Los datos de esa prueba se revirtieron y no se conservaron movimientos ficticios. Se comprobó además la interfaz con lector simulado, lectura de QR desde una imagen, generación de etiquetas y ausencia de desbordamiento horizontal en pantalla móvil.
+
+Quedan pendientes la prueba de tu pistola real, la lectura en vivo con tu celular, la impresión y pegado de etiquetas y la conciliación del historial anterior. No captures datos de pacientes en las observaciones.
+
+## Referencias
+
+[1]: https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia "MDN: permisos y seguridad del acceso a cámara"
+[2]: https://github.com/zxing-js/browser "ZXing Browser: lectura de códigos desde cámara e imágenes"
