@@ -139,3 +139,18 @@ exportación e importación aparte.
 
 Render Free puede tardar en responder tras un periodo de inactividad. Supabase
 Free puede pausar el proyecto tras una semana de poca actividad.
+
+### Publicación en Vercel con Supabase
+
+Importa el repositorio en Vercel y configura **Root Directory** como `aplicacion`.
+En la configuración de Git, elige `deploy/supabase` como rama de producción.
+El archivo `vercel.json` configura la compilación y sirve la web junto a su API.
+El primer despliegue de producción aplica las migraciones de PostgreSQL.
+
+En **Settings → Environment Variables**, guarda `DATABASE_URL` del **Session
+pooler** de Supabase, `DATABASE_CA_CERT` y un `JWT_SECRET` aleatorio. Aplica
+los tres valores al entorno **Production**. Usa una base independiente si necesitas
+probar el inventario en despliegues Preview. Crea la primera clave de administrador
+siguiendo la sección de cuentas del equipo.
+
+El plan Hobby de Vercel está destinado a uso personal no comercial.

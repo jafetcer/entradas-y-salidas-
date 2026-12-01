@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm build:vercel",
+  "outputDirectory": "dist/public",
+  "rewrites": [
+    { "source": "/(fuera|registro|equipos|configuracion|demostracion)", "destination": "/index.html" }
+  ]
+}
