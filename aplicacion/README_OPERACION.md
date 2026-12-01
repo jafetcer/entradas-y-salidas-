@@ -4,7 +4,7 @@ La nueva sección operativa del proyecto tiene dos acciones principales: **Dar s
 
 ## Abrir y preparar el control
 
-Abre la vista previa del proyecto en una pestaña de navegador. Inicia sesión con la cuenta administradora del proyecto. Inicialmente, otras cuentas no tienen acceso al catálogo ni al historial: los permisos se validan también en el servidor, no solo en pantalla.
+Abre la aplicación e inicia sesión con tu clave personal. Los permisos del perfil se verifican en el servidor.
 
 En **Configuración**, agrega los hospitales/destinos y los nombres reales de los técnicos. No se precargaron nombres ficticios. El técnico seleccionado es un responsable declarado; la aplicación también registra la cuenta que efectivamente guardó el movimiento.
 
@@ -94,13 +94,13 @@ La aplicación instalada usa la misma base de datos que el navegador y requiere 
 
 ### Alojamiento en internet
 
-El despliegue con Docker Compose incluye la aplicación, MySQL con almacenamiento
+El despliegue con Docker Compose incluye la aplicación, PostgreSQL con almacenamiento
 persistente y Caddy para HTTPS. Necesita un servidor Linux con Docker Compose,
 los puertos TCP 80 y 443 disponibles y un nombre DNS apuntado al servidor.
 
 En `aplicacion/`, guarda en un archivo privado `.env.deploy` el dominio en
-`MATERIAL_DOMAIN` (sin `https://`) y tres valores hexadecimales aleatorios
-distintos en `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD` y `JWT_SECRET`.
+`MATERIAL_DOMAIN` (sin `https://`) y dos valores hexadecimales aleatorios
+distintos en `POSTGRES_PASSWORD` y `JWT_SECRET`.
 Puedes generar cada valor con `openssl rand -hex 32`.
 
 ```bash
@@ -109,37 +109,33 @@ docker compose --env-file .env.deploy exec app ./node_modules/.bin/tsx scripts/c
 ```
 
 Cuando el dominio responda por HTTPS, entra con esa clave y crea las cuentas del
-equipo desde Configuración. Conserva respaldos de MySQL y del archivo privado de
+equipo desde Configuración. Conserva respaldos de PostgreSQL y del archivo privado de
 configuración. El primer arranque crea una base nueva y carga el catálogo inicial
 al consultar el inventario por primera vez.
 
-### Alojamiento gratuito con Render y TiDB Cloud
+### Alojamiento gratuito con Supabase y Render
 
-1. En TiDB Cloud, crea una instancia **Starter** con compatibilidad **MySQL** y
-   límite de gasto de **0**. Desde el menú **Connect**, copia los valores del host,
-   puerto, usuario, contraseña y base. Puedes usar la base nueva `test` que
-   proporciona la instancia.
-2. Forma la variable `DATABASE_URL` con esos valores. Codifica el usuario y la
-   contraseña para URL (por ejemplo, `@` se escribe `%40` en la contraseña). El
-   parámetro `ssl` habilita TLS y verifica tanto la cadena del certificado como
-   el nombre del servidor.
+1. Crea un proyecto **Free** en Supabase. En **Connect**, selecciona **Session
+   pooler** (puerto 5432) y copia la cadena PostgreSQL. Sustituye el marcador de
+   contraseña y codifica caracteres reservados de la contraseña en la URL.
+2. Descarga el certificado CA desde la configuración SSL de la base en Supabase.
+3. Crea un **Blueprint** de Render con este repositorio y selecciona la rama
+   `deploy/supabase`. El archivo `render.yaml` configura el servicio gratuito.
+   Guarda la cadena como `DATABASE_URL` y el contenido del certificado PEM como
+   `DATABASE_CA_CERT` en las variables de Render. Render genera `JWT_SECRET` y
+   aplica las migraciones antes de iniciar la aplicación.
+4. Para crear la primera clave de administrador, configura las mismas variables
+   en el archivo `.env` privado de una copia de `aplicacion/` y ejecuta
+   `pnpm access:admin "Tu nombre"` después del primer despliegue. Entrega las claves
+   individuales desde **Configuración → Accesos del equipo**.
+5. Abre el enlace HTTPS de Render desde dos celulares con cuentas distintas.
+   Verifica el inventario compartido y usa **Instalar en el celular**.
 
-   ```text
-   mysql://USUARIO:CONTRASEÑA@HOST:4000/test?ssl=%7B%22rejectUnauthorized%22%3Atrue%2C%22verifyIdentity%22%3Atrue%7D
-   ```
+Las tablas operativas viven en el esquema privado `control_material`. El
+navegador usa la API de la aplicación y el servidor se conecta a PostgreSQL.
+La instalación inicial crea la estructura y carga el catálogo del repositorio.
+Para conservar datos de una instalación anterior de MySQL se requiere una
+exportación e importación aparte.
 
-3. En Render, crea un **Blueprint**, conecta este repositorio y selecciona la
-   rama `import/control-material`. Usa el `render.yaml` de la raíz. Render pide
-   `DATABASE_URL` como secreto, genera `JWT_SECRET` y aplica las migraciones al
-   iniciar el servicio. No guardes la URL de la base en el repositorio.
-4. Para activar tu primer administrador, configura la misma `DATABASE_URL` en
-   el `.env` privado de una copia de la aplicación y, después del primer
-   despliegue exitoso, ejecuta `pnpm access:admin "Tu nombre"` desde
-   `aplicacion/`. Usa la clave resultante en el enlace HTTPS de Render. Desde
-   **Configuración** puedes generar las demás claves.
-5. Abre el enlace desde dos celulares. Comprueba que ambos ven los mismos
-   movimientos e instala la app desde el navegador.
-
-El servicio web gratuito puede tardar en responder al arrancar después de un
-periodo de inactividad. El inventario y el historial se guardan en TiDB, fuera
-del sistema de archivos de Render.
+Render Free puede tardar en responder tras un periodo de inactividad. Supabase
+Free puede pausar el proyecto tras una semana de poca actividad.

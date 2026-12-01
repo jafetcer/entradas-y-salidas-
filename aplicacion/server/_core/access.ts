@@ -36,7 +36,7 @@ export async function createAccess(name: string, profile: Profile) {
       name,
       loginMethod: "access-key",
       role: profile === "admin" ? "admin" : "user",
-    }).$returningId();
+    }).returning({ id: users.id });
     await tx.insert(accessAccounts).values({ userId: user.id, keyHash: hashToken(key), profile });
   });
   return key;

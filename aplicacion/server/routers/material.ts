@@ -14,7 +14,7 @@ async function dbRequired() {const db=await getDb();if(!db)throw new TRPCError({
 async function ensureCatalog() {
   const db=await dbRequired();
   const first=await db.select({id:equipment.id}).from(equipment).limit(1);
-  if(!first.length)await db.insert(equipment).ignore().values(initialEquipment.map(e=>({...e,normalizedName:normalizeName(e.name),createdMs:Date.now(),state:'unknown' as const})));
+  if(!first.length)await db.insert(equipment).values(initialEquipment.map(e=>({...e,normalizedName:normalizeName(e.name),createdMs:Date.now(),state:'unknown' as const}))).onConflictDoNothing();
   return db;
 }
 export const movementInput=z.object({
@@ -77,8 +77,8 @@ export const materialRouter=router({
         const row={id:input.id,equipmentId:current.id,equipmentName:current.name,equipmentCode:current.code,direction:input.direction,occurredMs,destination,technician:tech.name,notes:input.notes,source:input.source,actorOpenId:ctx.user.openId,actorName:(ctx.user.name||'Administrador').slice(0,200),fingerprint:hash};
         await tx.insert(movements).values(row);
         // Compare-and-swap: dos dispositivos no pueden sobrescribir el mismo estado.
-        const result=await tx.update(equipment).set({state:input.direction==='SALIDA'?'outside':'warehouse',departureMs:input.direction==='SALIDA'?occurredMs:null,destination:input.direction==='SALIDA'?destination:null,technician:input.direction==='SALIDA'?tech.name:null,version:current.version+1}).where(and(eq(equipment.id,current.id),eq(equipment.version,input.version)));
-        if(result[0].affectedRows!==1)throw new TRPCError({code:'CONFLICT',message:'Otro registro actualizó este equipo. Revisa su estado antes de continuar.'});
+        const result=await tx.update(equipment).set({state:input.direction==='SALIDA'?'outside':'warehouse',departureMs:input.direction==='SALIDA'?occurredMs:null,destination:input.direction==='SALIDA'?destination:null,technician:input.direction==='SALIDA'?tech.name:null,version:current.version+1}).where(and(eq(equipment.id,current.id),eq(equipment.version,input.version))).returning({id:equipment.id});
+        if(result.length!==1)throw new TRPCError({code:'CONFLICT',message:'Otro registro actualizó este equipo. Revisa su estado antes de continuar.'});
         return {...row,recovered:false};
       });
     }catch(e){

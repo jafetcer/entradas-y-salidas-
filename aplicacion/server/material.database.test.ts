@@ -13,10 +13,10 @@ describe.skipIf(!process.env.DATABASE_URL)('transacción real: fixtures revertid
       await tx.insert(equipment).values({code,name:code,normalizedName:code,category:'Prueba transaccional temporal',createdMs:Date.now()});
       const [e]=await tx.select().from(equipment).where(eq(equipment.code,code)).limit(1);expect(e.state).toBe('unknown');
       await tx.insert(movements).values({id,equipmentId:e.id,equipmentName:e.name,equipmentCode:e.code,direction:'SALIDA',occurredMs:Date.now(),destination:'Fixture revertido',technician:'Fixture revertido',notes:'No se conserva; rollback intencional',source:'manual',actorOpenId:'test',actorName:'test',fingerprint:'test'});
-      const first=await tx.update(equipment).set({state:'outside',version:1}).where(and(eq(equipment.id,e.id),eq(equipment.version,0)));
-      expect(first[0].affectedRows).toBe(1);
-      const stale=await tx.update(equipment).set({state:'warehouse',version:1}).where(and(eq(equipment.id,e.id),eq(equipment.version,0)));
-      expect(stale[0].affectedRows).toBe(0);
+      const first=await tx.update(equipment).set({state:'outside',version:1}).where(and(eq(equipment.id,e.id),eq(equipment.version,0))).returning({id:equipment.id});
+      expect(first).toHaveLength(1);
+      const stale=await tx.update(equipment).set({state:'warehouse',version:1}).where(and(eq(equipment.id,e.id),eq(equipment.version,0))).returning({id:equipment.id});
+      expect(stale).toHaveLength(0);
       throw new Error(sentinel);
     })).rejects.toThrow(sentinel);
     expect(await db.select().from(equipment).where(eq(equipment.code,code))).toHaveLength(0);

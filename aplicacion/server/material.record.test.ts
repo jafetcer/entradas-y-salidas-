@@ -12,7 +12,7 @@ function current(state='unknown',version=0){return{id:1,code:'LCP35-001',name:'L
 function resultRow(p=input){return{id:p.id,equipmentId:1,equipmentCode:'LCP35-001',equipmentName:'LCP 3.5 #1',direction:p.direction,occurredMs:1234,destination:'Hospital A',technician:'Técnico A',notes:p.notes,source:p.source,actorOpenId:'owner',actorName:'Responsable',fingerprint:createHash('sha256').update(JSON.stringify({actor:'owner',...p})).digest('hex')};}
 beforeEach(()=>{
  reads=[];changes=[];inserts=[];affected=1;
- db={select:()=>({from:()=>({where:()=>({limit:async()=>reads.shift()||[]})})}),insert:()=>({values:async(row:Record<string,unknown>)=>{inserts.push(row);}}),update:()=>({set:(change:Record<string,unknown>)=>{changes.push(change);return{where:async()=>[{affectedRows:affected}]};}}),transaction:vi.fn(async(fn:Function)=>fn(db))};
+ db={select:()=>({from:()=>({where:()=>({limit:async()=>reads.shift()||[]})})}),insert:()=>({values:async(row:Record<string,unknown>)=>{inserts.push(row);}}),update:()=>({set:(change:Record<string,unknown>)=>{changes.push(change);return{where:()=>({returning:async()=>affected ? [{id:1}] : []})};}}),transaction:vi.fn(async(fn:Function)=>fn(db))};
  vi.mocked(getDb).mockResolvedValue(db);
 });
 describe('registro atómico de movimientos',()=>{

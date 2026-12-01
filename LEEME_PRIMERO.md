@@ -1,5 +1,7 @@
 # Control de Material — proyecto para respaldo y entrega
 
+> Para la rama `deploy/supabase`, sigue la [guía de operación actual](aplicacion/README_OPERACION.md#alojamiento-gratuito-con-supabase-y-render). Los pasos que siguen describen el respaldo original de MySQL y Manus.
+
 Este paquete contiene el código fuente de la aplicación web de control de material quirúrgico, su esquema de base de datos, las pruebas y la documentación. Se preparó el 30 de noviembre de 2026, a partir de la versión `a2bca89b` del proyecto `dashboard_inventario`. No se modificó el funcionamiento de la aplicación alojada para producir este ZIP.
 
 Puedes compartir este archivo con un desarrollador para revisión, mantenimiento o preparación de una instalación en otro entorno. El ZIP no es un instalador de Windows, un APK ni una aplicación que funcione al abrir un archivo HTML.
