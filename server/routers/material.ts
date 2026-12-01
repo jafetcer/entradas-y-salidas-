@@ -1,9 +1,9 @@
 import {z} from 'zod';
 import {TRPCError} from '@trpc/server';
 import type {SupabaseClient, PostgrestError} from '@supabase/supabase-js';
-import {router,protectedProcedure,adminProcedure,operatorProcedure} from '../trpc';
-import {dayKey} from '../../shared/material';
-import type {Equipment,Movement,OperationOption} from '../../shared/models';
+import {router,protectedProcedure,adminProcedure,operatorProcedure} from '../trpc.js';
+import {dayKey} from '../../shared/material.js';
+import type {Equipment,Movement,OperationOption} from '../../shared/models.js';
 export const movementInput=z.object({id:z.string().uuid(),equipmentId:z.number().int().positive(),version:z.number().int().nonnegative(),direction:z.enum(['SALIDA','ENTRADA']),destinationId:z.number().int().positive().nullable(),technicianId:z.number().int().positive(),notes:z.string().trim().max(1000).default(''),source:z.enum(['scanner','camera','photo','manual']),confirmed:z.literal(true)});
 export type MovementInput=z.infer<typeof movementInput>;
 export function databaseError(error:PostgrestError):never {

@@ -2,7 +2,7 @@ import { initTRPC, TRPCError } from '@trpc/server';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import superjson from 'superjson';
 import type { IncomingMessage } from 'node:http';
-import type { AppUser } from '../shared/models';
+import type { AppUser } from '../shared/models.js';
 export type Context = { db:SupabaseClient; user:AppUser|null };
 export async function createContext({req}:{req:IncomingMessage}):Promise<Context> {
   const url=process.env.VITE_SUPABASE_URL,key=process.env.VITE_SUPABASE_PUBLISHABLE_KEY;

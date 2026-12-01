@@ -1,4 +1,4 @@
-import type { CaptureSource, Direction } from './material';
+import type { CaptureSource, Direction } from './material.js';
 export type AccessRole = 'admin' | 'operator' | 'viewer';
 export type Equipment = { id:number; code:string; name:string; normalizedName:string; category:string; state:'unknown'|'warehouse'|'outside'; departureMs:number|null; destination:string|null; technician:string|null; version:number; createdMs:number };
 export type OperationOption = { id:number; kind:'destination'|'technician'; name:string; normalizedName:string };
