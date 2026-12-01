@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: control-material
+    runtime: node
+    plan: free
+    branch: import/control-material
+    rootDir: aplicacion
+    buildCommand: npx --yes pnpm@10.4.1 install --frozen-lockfile --prod=false && npx --yes pnpm@10.4.1 build
+    startCommand: node node_modules/drizzle-kit/bin.cjs migrate && node dist/index.js
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "~22.0"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true

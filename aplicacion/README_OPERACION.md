@@ -112,3 +112,34 @@ Cuando el dominio responda por HTTPS, entra con esa clave y crea las cuentas del
 equipo desde Configuración. Conserva respaldos de MySQL y del archivo privado de
 configuración. El primer arranque crea una base nueva y carga el catálogo inicial
 al consultar el inventario por primera vez.
+
+### Alojamiento gratuito con Render y TiDB Cloud
+
+1. En TiDB Cloud, crea una instancia **Starter** con compatibilidad **MySQL** y
+   límite de gasto de **0**. Desde el menú **Connect**, copia los valores del host,
+   puerto, usuario, contraseña y base. Puedes usar la base nueva `test` que
+   proporciona la instancia.
+2. Forma la variable `DATABASE_URL` con esos valores. Codifica el usuario y la
+   contraseña para URL (por ejemplo, `@` se escribe `%40` en la contraseña). El
+   parámetro `ssl` habilita TLS y verifica tanto la cadena del certificado como
+   el nombre del servidor.
+
+   ```text
+   mysql://USUARIO:CONTRASEÑA@HOST:4000/test?ssl=%7B%22rejectUnauthorized%22%3Atrue%2C%22verifyIdentity%22%3Atrue%7D
+   ```
+
+3. En Render, crea un **Blueprint**, conecta este repositorio y selecciona la
+   rama `import/control-material`. Usa el `render.yaml` de la raíz. Render pide
+   `DATABASE_URL` como secreto, genera `JWT_SECRET` y aplica las migraciones al
+   iniciar el servicio. No guardes la URL de la base en el repositorio.
+4. Para activar tu primer administrador, configura la misma `DATABASE_URL` en
+   el `.env` privado de una copia de la aplicación y, después del primer
+   despliegue exitoso, ejecuta `pnpm access:admin "Tu nombre"` desde
+   `aplicacion/`. Usa la clave resultante en el enlace HTTPS de Render. Desde
+   **Configuración** puedes generar las demás claves.
+5. Abre el enlace desde dos celulares. Comprueba que ambos ven los mismos
+   movimientos e instala la app desde el navegador.
+
+El servicio web gratuito puede tardar en responder al arrancar después de un
+periodo de inactividad. El inventario y el historial se guardan en TiDB, fuera
+del sistema de archivos de Render.
