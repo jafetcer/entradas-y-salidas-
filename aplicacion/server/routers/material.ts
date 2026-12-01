@@ -2,17 +2,14 @@ import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
 import { and, eq, desc, asc } from 'drizzle-orm';
 import { createHash } from 'node:crypto';
-import { router, protectedProcedure } from '../_core/trpc';
-import { ENV } from '../_core/env';
+import { router } from '../_core/trpc';
+import { adminAccess, operatorAccess, viewerAccess } from '../_core/accessRouter';
 import { getDb } from '../db';
 import { equipment, movements, operationOptions } from '../../drizzle/schema';
 import { initialEquipment } from '../../shared/catalog';
 import { normalizeName, assertDirection, dayKey } from '../../shared/material';
 
-export const ownerProcedure = protectedProcedure.use(({ctx,next})=>{
-  if(ctx.user.openId!==ENV.ownerOpenId)throw new TRPCError({code:'FORBIDDEN',message:'Acceso privado. La cuenta administradora debe autorizar el acceso antes de usar este control.'});
-  return next({ctx});
-});
+export const ownerProcedure = adminAccess;
 async function dbRequired() {const db=await getDb();if(!db)throw new TRPCError({code:'INTERNAL_SERVER_ERROR',message:'No se pudo conectar con el registro. No se confirmó ningún movimiento.'});return db;}
 async function ensureCatalog() {
   const db=await dbRequired();
@@ -30,12 +27,12 @@ export type MovementInput=z.infer<typeof movementInput>;
 function fingerprint(p:MovementInput,actor:string) {return createHash('sha256').update(JSON.stringify({actor,...p})).digest('hex');}
 
 export const materialRouter=router({
-  snapshot:ownerProcedure.query(async()=>{
+  snapshot:viewerAccess.query(async()=>{
     const db=await ensureCatalog();
     const [items,options]=await Promise.all([db.select().from(equipment).orderBy(asc(equipment.id)),db.select().from(operationOptions).orderBy(asc(operationOptions.name))]);
     return {items,options,serverMs:Date.now(),historyImported:false};
   }),
-  history:ownerProcedure.input(z.object({date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()}).default({})).query(async({input})=>{
+  history:viewerAccess.input(z.object({date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()}).default({})).query(async({input})=>{
     const db=await dbRequired();
     // Sin paginación oculta: exportar/consultar devuelve todos los registros guardados.
     const all=await db.select().from(movements).orderBy(desc(movements.occurredMs));
@@ -53,7 +50,7 @@ export const materialRouter=router({
     catch {throw new TRPCError({code:'CONFLICT',message:'El nombre o código ya existe, o no se pudo guardar. No se fusionaron equipos.'});}
     return {ok:true};
   }),
-  record:ownerProcedure.input(movementInput).mutation(async({ctx,input})=>{
+  record:operatorAccess.input(movementInput).mutation(async({ctx,input})=>{
     const db=await dbRequired(),hash=fingerprint(input,ctx.user.openId);
     const recover=async()=>{
       const [prior]=await db.select().from(movements).where(eq(movements.id,input.id)).limit(1);

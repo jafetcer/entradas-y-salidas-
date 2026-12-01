@@ -1,4 +1,5 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, bigint, uniqueIndex } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, bigint, uniqueIndex, index } from "drizzle-orm/mysql-core";
+import { profiles } from "../shared/access";
 
 /**
  * Core user table backing auth flow.
@@ -61,3 +62,15 @@ export const operationOptions = mysqlTable('operationOptions', {
   name: varchar('name',{length:200}).notNull(),
   normalizedName: varchar('normalizedName',{length:200}).notNull(),
 }, t=>[uniqueIndex('option_kind_name').on(t.kind,t.normalizedName)]);
+
+export const accessAccounts = mysqlTable("accessAccounts", {
+  userId: int("userId").primaryKey().references(() => users.id),
+  keyHash: varchar("keyHash", { length: 64 }).notNull().unique(),
+  profile: mysqlEnum("profile", profiles).notNull(),
+});
+
+export const accessSessions = mysqlTable("accessSessions", {
+  tokenHash: varchar("tokenHash", { length: 64 }).primaryKey(),
+  userId: int("userId").notNull().references(() => accessAccounts.userId, { onDelete: "cascade" }),
+  expiresMs: bigint("expiresMs", { mode: "number" }).notNull(),
+}, table => [index("access_sessions_expiry").on(table.expiresMs)]);

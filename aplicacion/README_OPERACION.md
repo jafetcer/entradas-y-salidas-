@@ -66,3 +66,49 @@ Quedan pendientes la prueba de tu pistola real, la lectura en vivo con tu celula
 
 [1]: https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia "MDN: permisos y seguridad del acceso a cámara"
 [2]: https://github.com/zxing-js/browser "ZXing Browser: lectura de códigos desde cámara e imágenes"
+
+## Cuentas del equipo e instalación en celulares
+
+Aplica las migraciones en la base de la instalación antes de arrancar el servidor.
+Crea la primera cuenta administradora desde el servidor:
+
+```bash
+pnpm access:admin "Nombre de la persona administradora"
+```
+
+Comparte esa clave en privado. Una vez dentro, abre **Configuración → Accesos del equipo**
+para generar una clave individual por persona y asignarle un perfil:
+
+- **Administrador** gestiona cuentas, destinos, técnicos y equipos. También registra movimientos.
+- **Operador** consulta el inventario y registra salidas y retornos.
+- **Consulta** puede ver el inventario y el historial.
+
+La clave se muestra al generarla. Si se pierde, revoca ese acceso y genera otro.
+Al revocar una clave, también se invalidan sus sesiones activas. El historial conserva
+el nombre con el que se registró cada movimiento. La cuenta titular de Manus OAuth
+sigue disponible cuando la integración está configurada.
+
+Los celulares deben abrir la misma URL HTTPS. Usa **Instalar en el celular** desde
+Chrome en Android o **Compartir → Añadir a pantalla de inicio** desde Safari en iPhone.
+La aplicación instalada usa la misma base de datos que el navegador y requiere conexión.
+
+### Alojamiento en internet
+
+El despliegue con Docker Compose incluye la aplicación, MySQL con almacenamiento
+persistente y Caddy para HTTPS. Necesita un servidor Linux con Docker Compose,
+los puertos TCP 80 y 443 disponibles y un nombre DNS apuntado al servidor.
+
+En `aplicacion/`, guarda en un archivo privado `.env.deploy` el dominio en
+`MATERIAL_DOMAIN` (sin `https://`) y tres valores hexadecimales aleatorios
+distintos en `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD` y `JWT_SECRET`.
+Puedes generar cada valor con `openssl rand -hex 32`.
+
+```bash
+docker compose --env-file .env.deploy up -d --build
+docker compose --env-file .env.deploy exec app ./node_modules/.bin/tsx scripts/create-admin.ts "Nombre de la persona administradora"
+```
+
+Cuando el dominio responda por HTTPS, entra con esa clave y crea las cuentas del
+equipo desde Configuración. Conserva respaldos de MySQL y del archivo privado de
+configuración. El primer arranque crea una base nueva y carga el catálogo inicial
+al consultar el inventario por primera vez.
