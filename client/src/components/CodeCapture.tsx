@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { BrowserMultiFormatReader, IScannerControls } from '@zxing/browser';
+import type { IScannerControls } from '@zxing/browser';
+import { EngravedCodeReader } from '@/lib/engravedCodeReader';
 import { Camera, ImagePlus, X, ScanLine, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,7 +13,7 @@ export default function CodeCapture({onCode,disabled=false}:{onCode:(code:string
   function identify(raw:string,source:CaptureSource) {try {const normalized=normalizeScannedCode(raw);setError('');onCodeRef.current(normalized,source);setCode('');}catch(e){setError((e as Error).message);}}
   useEffect(()=>{
     if(!camera)return;
-    let disposed=false,handled=false;const reader=new BrowserMultiFormatReader();
+    let disposed=false,handled=false;const reader=new EngravedCodeReader();
     if(!navigator.mediaDevices?.getUserMedia) {setError('La cámara necesita una conexión HTTPS y un navegador compatible. Abre la aplicación directamente, no dentro de una vista incrustada.');setCamera(false);return;}
     reader.decodeFromConstraints({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}},video.current!, (result,_error,c)=>{
       if(result&&!handled&&!disposed){handled=true;c.stop();identify(result.getText(),'camera');setCamera(false);}
@@ -26,7 +27,7 @@ export default function CodeCapture({onCode,disabled=false}:{onCode:(code:string
     if(!f.type.startsWith('image/')){setError('Selecciona una imagen de la etiqueta.');return;}
     if(f.size>15*1024*1024){setError('Usa una foto menor a 15 MB.');return;}
     setPhotoBusy(true);setError('');const url=URL.createObjectURL(f);
-    try {const result=await new BrowserMultiFormatReader().decodeFromImageUrl(url);identify(result.getText(),'photo');}
+    try {const result=await new EngravedCodeReader().decodeFromImageUrl(url);identify(result.getText(),'photo');}
     catch {setError('No se encontró un QR o código de barras legible. Acerca la etiqueta, evita reflejos e inténtalo otra vez. No se guardó ningún movimiento.');}
     finally {URL.revokeObjectURL(url);setPhotoBusy(false);if(file.current)file.current.value='';}
   }
